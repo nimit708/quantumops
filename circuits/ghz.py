@@ -11,5 +11,11 @@ def build() -> QuantumCircuit:
     qc.h(0)
     qc.cx(0, 1)
     qc.cx(1, 2)
+    # "Refactor": an extra entangle/disentangle pair that changes nothing
+    # logically but doubles the two-qubit gates. CI should catch this.
+    qc.barrier()
+    qc.cx(0, 2)
+    qc.barrier()
+    qc.cx(0, 2)
     qc.measure(range(3), range(3))
     return qc
