@@ -2,12 +2,12 @@
 
 CI/CD for quantum code, with post-quantum crypto checks for your code and AWS Terraform.
 
-Use it three ways: as a **Python CLI** (`qops`), as a **GitHub Actions gate** on pull requests, and as a **Claude plugin** that explains results and drafts posts. The crypto scan works on any repo, with or without quantum code.
+Use it three ways: as a **Python CLI** (`qops`), as a **GitHub Actions gate** on pull requests, and as a **Claude plugin** that explains results and drafts summaries for you to review. The crypto scan works on any repo, with or without quantum code.
 
 - **Every push:** runs Qiskit circuits on a seeded simulator, measures each circuit after transpiling, and scans for quantum-vulnerable crypto.
 - **Every pull request:** compares circuit metrics with `main`'s baseline, posts one PR comment (updated on each push) and sets a pass / warn / fail check.
 - **Every merge to main:** the reviewed numbers become the new baseline, and a history line is added for trend data. Both live on the `qops-data` branch, so the bot never pushes to the protected `main`.
-- **Claude plugin:** `/qops-check`, `/pqc-scan` and `/draft-post` explain runs locally and draft LinkedIn and Medium posts.
+- **Claude plugin:** `/qops-check`, `/pqc-scan` and `/qops-summary` explain runs locally and draft a summary write-up for you to review.
 
 Python tools decide pass or fail. Claude only explains and writes.
 
@@ -89,7 +89,7 @@ Then, in any repo:
 - `/qops-init`: set up QuantumOps and the GitHub Actions gate
 - `/qops-check`: run everything locally and explain the result
 - `/pqc-scan`: crypto and AWS Terraform scan only
-- `/draft-post pqc-cloud-devops`: draft a LinkedIn post and a Medium article
+- `/qops-summary`: draft a summary write-up of the findings for you to review
 
 Install the `quantumops` package first (see Quick start); the plugin never installs anything itself. Everything runs on your machine; nothing is published.
 

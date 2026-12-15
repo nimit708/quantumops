@@ -17,7 +17,7 @@ In Claude Code:
 | `/qops-init` | Sets up QuantumOps in the current repo: `qops.yaml`, an example circuit and a GitHub Actions gate. Never overwrites files. |
 | `/qops-check` | Runs simulator tests, circuit metrics against the baseline and the PQC scan, then explains the result. |
 | `/pqc-scan` | Scans code and AWS Terraform for quantum-vulnerable crypto (RSA, ECC, old TLS) and lists fixes by priority. Works on any repo. |
-| `/draft-post` | Drafts a LinkedIn post and a Medium article from your QuantumOps history into `docs/posts/`. Never publishes. |
+| `/qops-summary` | Drafts a summary write-up of the latest findings and trends into `docs/` for you to review. Never publishes. |
 
 The commands use the open-source `quantumops` Python package. Install it first by following https://github.com/nimit708/quantumops#quick-start-any-repo. The plugin never installs anything itself. Everything runs on your machine; nothing is sent anywhere else.
 
