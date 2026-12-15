@@ -1,0 +1,13 @@
+{
+  "name": "quantumops",
+  "owner": {
+    "name": "Nimit"
+  },
+  "plugins": [
+    {
+      "name": "quantumops",
+      "source": "./",
+      "description": "CI/CD for quantum code with post-quantum crypto checks for code and AWS Terraform."
+    }
+  ]
+}

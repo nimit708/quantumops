@@ -1,0 +1,35 @@
+# QuantumOps configuration
+
+circuits_dir: circuits
+
+simulation:
+  shots: 4000
+  seed: 1234
+
+# Metrics are measured after transpiling to a fixed simulated 5-qubit backend,
+# so numbers only change when the circuit (or Qiskit) changes.
+transpile:
+  backend_qubits: 5
+  backend_seed: 42
+  optimization_level: 1
+  seed_transpiler: 42
+
+baseline:
+  path: baselines/metrics.json
+  metrics: [depth, two_qubit_gates, size, width]
+  warn_pct: 10   # proposal: warn when a metric grows more than 10%
+  fail_pct: 25   # proposal: fail when a metric grows more than 25%
+
+pqc:
+  rules_dir: rules/pqc
+  fail_on: none        # none | high  (v1 only warns on PQC findings)
+  exclude:
+    - .git
+    - .venv
+    - venv
+    - node_modules
+    - .qops
+    - rules
+    - tests
+    - skills
+    - docs

@@ -1,0 +1,50 @@
+# Application code and config rules. Pattern matches: a human confirms each finding.
+
+- id: KEY-PRIVATE-PEM
+  title: Classical private key committed to the repo
+  severity: high
+  files: ["*"]
+  pattern: '-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----'
+  fix: Remove the key from git history and rotate it. Store keys in a KMS or secrets manager.
+
+- id: PY-RSA-KEYGEN
+  title: RSA key generation (quantum-vulnerable)
+  severity: medium
+  files: ["*.py"]
+  pattern: 'rsa\.generate_private_key\(|RSA\.generate\('
+  fix: For key establishment use ML-KEM (hybrid with X25519 during migration); for signatures use ML-DSA.
+
+- id: PY-EC-KEYGEN
+  title: Elliptic-curve key generation (quantum-vulnerable)
+  severity: medium
+  files: ["*.py"]
+  pattern: 'ec\.generate_private_key\(|ECC\.generate\('
+  fix: Plan migration to ML-KEM / ML-DSA; keep ECC only as the classical half of a hybrid scheme.
+
+- id: PY-RSA-SIGN
+  title: RSA or ECDSA signing (check how long signatures must stay valid)
+  severity: high
+  files: ["*.py"]
+  pattern: 'padding\.PSS\(|padding\.PKCS1v15\(|ec\.ECDSA\('
+  fix: Long-lived signatures (code, artifacts, documents) should move to ML-DSA first, for example via a KMS ML_DSA_65 key.
+
+- id: JWT-CLASSICAL-ALG
+  title: JWT signed with RSA or ECDSA
+  severity: info
+  files: ["*.py", "*.js", "*.ts", "*.go", "*.java", "*.yaml", "*.yml", "*.json"]
+  pattern: '["''](RS|PS|ES)(256|384|512)["'']'
+  fix: Short-lived tokens are low priority; track for migration once your identity provider supports PQC signatures.
+
+- id: SSH-RSA-KEYGEN
+  title: SSH key generated with RSA
+  severity: medium
+  files: ["*.sh", "*.yml", "*.yaml", "Dockerfile", "Makefile"]
+  pattern: 'ssh-keygen\b.*-t\s+rsa'
+  fix: Use ed25519 keys now, and an OpenSSH release with hybrid ML-KEM key exchange.
+
+- id: TLS-OLD-PROTOCOL
+  title: TLS 1.0 or 1.1 enabled
+  severity: high
+  files: ["*.conf", "*.yaml", "*.yml", "*.py", "*.json"]  # Terraform is covered by aws.yaml
+  pattern: 'TLSv1(\.0|\.1|_0|_1)?\b(?![._]?[23])|PROTOCOL_TLSv1(_1)?\b'
+  fix: Require TLS 1.2 minimum and prefer TLS 1.3, which is where hybrid post-quantum key exchange is offered.

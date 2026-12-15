@@ -1,0 +1,9 @@
+{
+  "name": "quantumops",
+  "version": "0.1.0",
+  "description": "CI/CD for quantum code: explains Qiskit test and circuit-metric reports, checks post-quantum crypto readiness in code and AWS Terraform, and drafts build-in-public posts.",
+  "author": {
+    "name": "Nimit"
+  },
+  "keywords": ["quantum", "qiskit", "devops", "ci", "post-quantum-cryptography", "aws", "terraform"]
+}

@@ -1,0 +1,7 @@
+# Pinned on purpose: a new Qiskit release can change transpiler output, which
+# would show up as metric "regressions". Bump these in their own PR and use
+# the accept-regression label if the numbers move.
+qiskit==2.6.3
+qiskit-aer==0.18.4
+pyyaml>=6.0
+pytest>=8.0
