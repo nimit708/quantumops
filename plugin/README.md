@@ -4,11 +4,7 @@ CI/CD for quantum code, plus post-quantum crypto checks for any repo.
 
 ## Install
 
-In Claude Code:
-
-```
-/plugin install quantumops --marketplace nimit708/quantumops
-```
+In Claude Code, run `/plugin install quantumops --marketplace nimit708/quantumops`.
 
 ## Commands
 
