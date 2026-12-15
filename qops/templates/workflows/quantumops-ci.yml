@@ -1,0 +1,79 @@
+name: QuantumOps CI
+
+on:
+  push:
+    branches-ignore: [main, master]
+  pull_request:
+    # No path filter: the required check must report on every PR.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: qops-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # Only the pull_request run is called "check" (make it the required status).
+    name: ${{ github.event_name == 'pull_request' && 'check' || 'check (push)' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install QuantumOps
+        run: pip install "{{QOPS_INSTALL_SPEC}}"
+
+      - name: Use the latest reviewed baseline (pull requests only)
+        if: github.event_name == 'pull_request'
+        run: |
+          if git fetch -q --depth=1 origin qops-data && git show FETCH_HEAD:baselines/metrics.json > /tmp/base-metrics.json 2>/dev/null; then
+            echo "QOPS_BASELINE=/tmp/base-metrics.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: QuantumOps check
+        id: qops
+        env:
+          QOPS_ACCEPT_REGRESSION: ${{ contains(github.event.pull_request.labels.*.name, 'accept-regression') }}
+        run: |
+          set +e
+          qops check ${QOPS_BASELINE:+--baseline "$QOPS_BASELINE"} --out-dir .qops
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          cat .qops/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qops-report
+          path: .qops/
+
+      - name: Comment on PR (create or update one comment)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('.qops/report.md', 'utf8');
+            const marker = '<!-- quantumops-report -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Gate
+        if: steps.qops.outputs.exit_code != '0'
+        run: |
+          echo "QuantumOps verdict is FAIL. See the PR comment or job summary."
+          exit 1

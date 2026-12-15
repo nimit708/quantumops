@@ -16,6 +16,10 @@ def run_sim_tests(specs: list[CircuitSpec], shots: int, seed: int) -> list[dict]
     simulator = AerSimulator(seed_simulator=seed)
     results = []
     for spec in specs:
+        if not spec.expected:
+            results.append({"circuit": spec.name, "file": str(spec.path), "passed": None,
+                            "skipped": "no EXPECTED distribution defined"})
+            continue
         circuit = transpile(spec.build(), simulator, seed_transpiler=seed)
         counts = simulator.run(circuit, shots=shots).result().get_counts()
         measured = {k: v / shots for k, v in sorted(counts.items())}

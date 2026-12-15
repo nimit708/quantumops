@@ -1,9 +1,9 @@
 from pathlib import Path
 
+from qops.config import PACKAGE_RULES
 from qops.pqc_lint import load_rules, scan
 
-ROOT = Path(__file__).resolve().parents[1]
-RULES = load_rules(ROOT / "rules" / "pqc")
+RULES = load_rules(PACKAGE_RULES)
 
 
 def _scan(tmp_path: Path, name: str, body: str) -> list[dict]:

@@ -1,0 +1,14 @@
+# QuantumOps configuration. Every key is optional.
+
+# Folder of circuit files. If it doesn't exist, QuantumOps finds any .py file
+# that imports qiskit and defines build().
+circuits_dir: circuits
+
+baseline:
+  warn_pct: 10   # warn when a circuit metric grows more than 10%
+  fail_pct: 25   # fail when it grows more than 25%
+
+pqc:
+  fail_on: none          # none | high  (make high-priority crypto findings block merges)
+  exclude: []            # extra folders to skip, e.g. [vendor, third_party]
+  # extra_rules_dir: rules/pqc   # your own rules, added to the built-in ones

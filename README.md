@@ -2,6 +2,8 @@
 
 CI/CD for quantum code, with post-quantum crypto checks for your code and AWS Terraform.
 
+Use it three ways: as a **Python CLI** (`qops`), as a **GitHub Actions gate** on pull requests, and as a **Claude plugin** that explains results and drafts posts. The crypto scan works on any repo, with or without quantum code.
+
 - **Every push:** runs Qiskit circuits on a seeded simulator, measures each circuit after transpiling, and scans for quantum-vulnerable crypto.
 - **Every pull request:** compares circuit metrics with `main`'s baseline, posts one PR comment (updated on each push) and sets a pass / warn / fail check.
 - **Every merge to main:** the reviewed numbers become the new baseline, and a history line is added for trend data. Both live on the `qops-data` branch, so the bot never pushes to the protected `main`.
@@ -9,14 +11,25 @@ CI/CD for quantum code, with post-quantum crypto checks for your code and AWS Te
 
 Python tools decide pass or fail. Claude only explains and writes.
 
-## Quick start
+## Quick start (any repo)
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python -m qops check          # full run, writes .qops/report.json and report.md
-python -m qops pqc-scan       # crypto + AWS Terraform only
-python -m pytest -q           # unit tests for the lint and the gate
+pip install "quantumops @ git+https://github.com/nimit708/quantumops@v0.2.0"
+
+qops pqc-scan          # crypto + AWS Terraform scan, works on any repo
+qops init              # adds qops.yaml, an example circuit and the GitHub Actions gate
+qops check             # sim tests + circuit metrics vs baseline + PQC scan
+```
+
+`qops init` never overwrites existing files. Then on GitHub: push, create an `accept-regression` label, allow read and write workflow permissions, and require the status check named `check` on your default branch.
+
+Circuits are found in `circuits/`, or anywhere in the repo if that folder doesn't exist (any `.py` file that imports qiskit and defines `build()`; `test_*` files are skipped). A circuit without `EXPECTED` is still measured, but its simulator test is skipped.
+
+## Developing QuantumOps itself
+
+```bash
+pip install -r requirements.txt && pip install --no-deps -e .
+python -m pytest -q
 ```
 
 ## Add a circuit
@@ -47,7 +60,7 @@ PQC findings only warn in v1. Set `pqc.fail_on: high` in `qops.yaml` to make hig
 
 ## PQC rules
 
-Rules live in `rules/pqc/*.yaml`:
+Built-in rules live in `qops/rules/pqc/*.yaml` (add your own with `pqc.extra_rules_dir` in `qops.yaml`):
 
 - **Code:** RSA/EC key generation, RSA/ECDSA signing, committed private keys, TLS 1.0/1.1, RSA SSH keys, RS/ES JWTs.
 - **AWS Terraform:** KMS keys with RSA/ECC specs (signing keys are high priority; `ML_DSA_*` keys pass), load balancer TLS policies that allow TLS 1.0/1.1 or lack TLS 1.3, CloudFront and API Gateway minimum TLS, ACM certificate key type, `tls_private_key`.
@@ -71,7 +84,14 @@ This repo is also a plugin marketplace. In Claude Code:
 /plugin install quantumops@quantumops
 ```
 
-Then run `/qops-check`, `/pqc-scan` or `/draft-post pqc-cloud-devops`.
+Then, in any repo:
+
+- `/qops-init`: set up QuantumOps and the GitHub Actions gate
+- `/qops-check`: run everything locally and explain the result
+- `/pqc-scan`: crypto and AWS Terraform scan only
+- `/draft-post pqc-cloud-devops`: draft a LinkedIn post and a Medium article
+
+The commands install the `quantumops` package on first use (Claude asks before running anything). Everything runs on your machine; nothing is published.
 
 ## Roadmap (v2)
 

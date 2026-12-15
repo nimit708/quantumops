@@ -18,9 +18,11 @@ SEVERITY_ORDER = {"high": 0, "medium": 1, "info": 2}
 RESOURCE_RE = re.compile(r'^\s*resource\s+"([^"]+)"\s+"([^"]+)"\s*\{', re.MULTILINE)
 
 
-def load_rules(rules_dir: Path) -> list[dict]:
+def load_rules(rules_dirs) -> list[dict]:
+    if isinstance(rules_dirs, Path):
+        rules_dirs = [rules_dirs]
     rules = []
-    for path in sorted(rules_dir.glob("*.yaml")):
+    for path in sorted(p for d in rules_dirs for p in d.glob("*.yaml")):
         for rule in yaml.safe_load(path.read_text()) or []:
             rule.setdefault("kind", "line")
             rules.append(rule)

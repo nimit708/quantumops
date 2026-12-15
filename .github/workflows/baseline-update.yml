@@ -10,7 +10,6 @@ on:
     paths:
       - "circuits/**"
       - "qops/**"
-      - "rules/**"
       - "**/*.tf"
       - "**/*.py"
       - "qops.yaml"
@@ -36,7 +35,7 @@ jobs:
           cache: pip
 
       - name: Install
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt && pip install --no-deps -e .
 
       - name: Continue the existing history from qops-data
         run: |
@@ -46,7 +45,7 @@ jobs:
           fi
 
       - name: Record reviewed metrics as the new baseline
-        run: python -m qops update-baseline
+        run: qops update-baseline
 
       - name: Commit to the qops-data branch
         run: |
