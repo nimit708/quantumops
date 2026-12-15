@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "quantumops",
-      "source": "./",
+      "source": "./plugin",
       "description": "CI/CD for quantum code with post-quantum crypto checks for code and AWS Terraform."
     }
   ]
