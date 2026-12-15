@@ -14,7 +14,7 @@ Python tools decide pass or fail. Claude only explains and writes.
 ## Quick start (any repo)
 
 ```bash
-pip install "quantumops @ git+https://github.com/nimit708/quantumops@v0.2.0"
+pip install https://github.com/nimit708/quantumops/archive/refs/tags/v0.2.0.tar.gz
 
 qops pqc-scan          # crypto + AWS Terraform scan, works on any repo
 qops init              # adds qops.yaml, an example circuit and the GitHub Actions gate
@@ -77,7 +77,7 @@ These are pattern matches: a human confirms each finding.
 
 ## Use as a Claude plugin
 
-This repo is also a plugin marketplace. In Claude Code:
+The plugin lives in `plugin/` (Markdown commands and skills only), and this repo is also its marketplace. In Claude Code:
 
 ```
 /plugin marketplace add <your-github-user>/quantumops

@@ -2,7 +2,7 @@
 description: Run the full QuantumOps check on this repo (simulator tests, circuit metrics vs baseline, PQC lint) and explain the result
 ---
 
-1. Make sure the tools are installed: run `qops --version`. If the command is missing, tell the user you need to install the `quantumops` Python package (it brings Qiskit), then run `pip install "quantumops @ git+https://github.com/nimit708/quantumops@v0.2.0"`. If they prefer a virtual environment, create one first.
+1. Make sure the tools are installed: run `qops --version`. If the command is missing, tell the user you need to install the `quantumops` Python package (it brings Qiskit), then run `pip install https://github.com/nimit708/quantumops/archive/refs/tags/v0.2.0.tar.gz`. If they prefer a virtual environment, create one first.
 2. Run `qops check --out-dir .qops` from the repo root. Exit code 1 means the verdict is FAIL, not that the tool broke.
 3. Read `.qops/report.json`. Every number you mention must come from that file. Do not re-run tools or invent figures.
 4. If no circuits were found, say so and suggest `/qops-init` or adding a file with a `build()` function. The PQC results still apply.
