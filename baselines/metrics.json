@@ -1,0 +1,37 @@
+{
+  "updated_at": "2026-12-15T19:56:15+00:00",
+  "commit": "96a226f",
+  "qiskit": "2.6.3",
+  "transpile": {
+    "backend_qubits": 5,
+    "backend_seed": 42,
+    "optimization_level": 1,
+    "seed_transpiler": 42
+  },
+  "circuits": {
+    "bell": {
+      "depth": 5,
+      "two_qubit_gates": 1,
+      "size": 6,
+      "width": 2
+    },
+    "ghz": {
+      "depth": 6,
+      "two_qubit_gates": 2,
+      "size": 8,
+      "width": 3
+    },
+    "grover2": {
+      "depth": 12,
+      "two_qubit_gates": 2,
+      "size": 17,
+      "width": 2
+    },
+    "qft_roundtrip": {
+      "depth": 30,
+      "two_qubit_gates": 12,
+      "size": 43,
+      "width": 3
+    }
+  }
+}
