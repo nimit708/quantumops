@@ -4,7 +4,7 @@ CI/CD for quantum code, with post-quantum crypto checks for your code and AWS Te
 
 - **Every push:** runs Qiskit circuits on a seeded simulator, measures each circuit after transpiling, and scans for quantum-vulnerable crypto.
 - **Every pull request:** compares circuit metrics with `main`'s baseline, posts one PR comment (updated on each push) and sets a pass / warn / fail check.
-- **Every merge to main:** the reviewed numbers become the new baseline, and a history line is added for trend data.
+- **Every merge to main:** the reviewed numbers become the new baseline, and a history line is added for trend data. Both live on the `qops-data` branch, so the bot never pushes to the protected `main`.
 - **Claude plugin:** `/qops-check`, `/pqc-scan` and `/draft-post` explain runs locally and draft LinkedIn and Medium posts.
 
 Python tools decide pass or fail. Claude only explains and writes.
@@ -58,10 +58,9 @@ These are pattern matches: a human confirms each finding.
 
 ## Set up on GitHub
 
-1. Push this repo to GitHub.
-2. Create a label named `accept-regression`.
-3. In branch protection for `main`, require the **QuantumOps CI / check** status.
-4. `baseline-update.yml` pushes to `main` as `github-actions[bot]`. If `main` blocks direct pushes, either allow the bot or change that step to open a PR.
+1. Push this repo to GitHub and create a label named `accept-regression`.
+2. Protect `main` and require the `check` status (from **QuantumOps CI**). The check runs on every pull request, so docs-only PRs can merge too.
+3. Under **Settings → Actions → General → Workflow permissions**, allow **Read and write**, so the baseline workflow can update `qops-data`.
 
 ## Use as a Claude plugin
 

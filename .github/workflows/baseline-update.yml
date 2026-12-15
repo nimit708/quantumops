@@ -1,5 +1,9 @@
 name: QuantumOps baseline update
 
+# After a merge to main, the reviewed metrics become the new baseline.
+# The baseline and history live on the unprotected `qops-data` branch, so this
+# bot never needs to push to the protected `main` branch.
+
 on:
   push:
     branches: [main]
@@ -11,6 +15,7 @@ on:
       - "**/*.py"
       - "qops.yaml"
       - "requirements.txt"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -33,15 +38,22 @@ jobs:
       - name: Install
         run: pip install -r requirements.txt
 
+      - name: Continue the existing history from qops-data
+        run: |
+          if git fetch -q --depth=1 origin qops-data; then
+            echo "QOPS_DATA_PARENT=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+            git show FETCH_HEAD:history/metrics-history.jsonl > history/metrics-history.jsonl 2>/dev/null || true
+          fi
+
       - name: Record reviewed metrics as the new baseline
         run: python -m qops update-baseline
 
-      # If main is protected against direct pushes, change this step to open a PR instead.
-      - name: Commit baseline and history
+      - name: Commit to the qops-data branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add baselines/metrics.json history/metrics-history.jsonl
-          git diff --cached --quiet && exit 0
-          git commit -m "chore: update QuantumOps baseline [skip ci]"
-          git push
+          export GIT_INDEX_FILE="$RUNNER_TEMP/qops-index"
+          git add -f baselines/metrics.json history/metrics-history.jsonl
+          tree=$(git write-tree)
+          commit=$(git commit-tree "$tree" ${QOPS_DATA_PARENT:+-p "$QOPS_DATA_PARENT"} -m "QuantumOps baseline for ${GITHUB_SHA::7}")
+          git push origin "$commit:refs/heads/qops-data"

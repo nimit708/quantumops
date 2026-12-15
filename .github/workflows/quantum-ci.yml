@@ -13,16 +13,8 @@ on:
       - "requirements.txt"
       - ".github/workflows/**"
   pull_request:
+    # No path filter: the required check must report on every PR, or docs-only PRs could never merge.
     types: [opened, synchronize, reopened, labeled, unlabeled]
-    paths:
-      - "circuits/**"
-      - "qops/**"
-      - "rules/**"
-      - "**/*.py"
-      - "**/*.tf"
-      - "qops.yaml"
-      - "requirements.txt"
-      - ".github/workflows/**"
 
 permissions:
   contents: read
@@ -51,10 +43,12 @@ jobs:
       - name: Unit tests
         run: python -m pytest -q
 
-      - name: Use main's baseline (pull requests only)
+      - name: Use the latest reviewed baseline (pull requests only)
         if: github.event_name == 'pull_request'
         run: |
-          if git show "origin/${{ github.base_ref }}:baselines/metrics.json" > /tmp/base-metrics.json 2>/dev/null; then
+          if git fetch -q --depth=1 origin qops-data && git show FETCH_HEAD:baselines/metrics.json > /tmp/base-metrics.json 2>/dev/null; then
+            echo "QOPS_BASELINE=/tmp/base-metrics.json" >> "$GITHUB_ENV"
+          elif git show "origin/${{ github.base_ref }}:baselines/metrics.json" > /tmp/base-metrics.json 2>/dev/null; then
             echo "QOPS_BASELINE=/tmp/base-metrics.json" >> "$GITHUB_ENV"
           fi
 
