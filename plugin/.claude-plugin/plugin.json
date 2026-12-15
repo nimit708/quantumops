@@ -1,6 +1,6 @@
 {
   "name": "quantumops",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Quality and security checks for quantum code and cloud repos: tests Qiskit circuits, tracks circuit metrics against a baseline, scans code and AWS Terraform for quantum-vulnerable crypto, adds a GitHub Actions gate, and drafts a summary of the findings for you to review.",
   "author": {
     "name": "Nimit"
