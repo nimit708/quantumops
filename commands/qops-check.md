@@ -1,8 +1,10 @@
 ---
-description: Run the full QuantumOps check locally (simulator tests, circuit metrics vs baseline, PQC lint) and explain the result
+description: Run the full QuantumOps check on this repo (simulator tests, circuit metrics vs baseline, PQC lint) and explain the result
 ---
 
-1. Run `python -m qops check --out-dir .qops` from the repo root. If `qiskit` is missing, tell the user to run `pip install -r requirements.txt` and stop.
-2. Read `.qops/report.json`. Do not re-run tools or invent numbers: every figure you mention must come from that file.
-3. Use the `circuit-review` skill to explain test failures and metric regressions, and the `pqc-readiness` skill for crypto findings.
-4. Reply with: the verdict (pass / warn / fail), the two or three findings that matter most, and the concrete next step for each. Keep it short.
+1. Make sure the tools are installed: run `qops --version`. If the command is missing, tell the user you need to install the `quantumops` Python package (it brings Qiskit), then run `pip install "quantumops @ git+https://github.com/nimit708/quantumops@v0.2.0"`. If they prefer a virtual environment, create one first.
+2. Run `qops check --out-dir .qops` from the repo root. Exit code 1 means the verdict is FAIL, not that the tool broke.
+3. Read `.qops/report.json`. Every number you mention must come from that file. Do not re-run tools or invent figures.
+4. If no circuits were found, say so and suggest `/qops-init` or adding a file with a `build()` function. The PQC results still apply.
+5. Use the `circuit-review` skill for test failures and metric regressions, and the `pqc-readiness` skill for crypto findings.
+6. Reply with the verdict (pass / warn / fail), the two or three findings that matter most, and the concrete next step for each. Keep it short.

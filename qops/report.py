@@ -8,7 +8,7 @@ ICON = {"pass": "✅", "warn": "⚠️", "fail": "❌", "ok": "✅", "improved":
 def verdict(sim_tests: list[dict], metrics_diff: list[dict], pqc_counts: dict, pqc_fail_on: str, accepted: bool) -> tuple[str, list[str]]:
     reasons, level = [], "pass"
 
-    failed_tests = [t["circuit"] for t in sim_tests if not t["passed"]]
+    failed_tests = [t["circuit"] for t in sim_tests if t["passed"] is False]
     if failed_tests:
         level = "fail"
         reasons.append(f"Simulator tests failed: {', '.join(failed_tests)}")
@@ -47,13 +47,23 @@ def to_markdown(report: dict, max_findings: int = 15) -> str:
     if report["reasons"]:
         lines += [f"- {r}" for r in report["reasons"]] + [""]
 
-    lines += ["### Simulator tests", "| Circuit | TVD | Tolerance | Result |", "|---|---|---|---|"]
-    for t in report["sim_tests"]:
-        lines.append(f"| `{t['circuit']}` | {t['tvd']} | {t['tolerance']} | {'✅' if t['passed'] else '❌'} |")
+    lines += ["### Simulator tests"]
+    if report["sim_tests"]:
+        lines += ["| Circuit | TVD | Tolerance | Result |", "|---|---|---|---|"]
+        for t in report["sim_tests"]:
+            if t["passed"] is None:
+                lines.append(f"| `{t['circuit']}` | - | - | ⏭️ skipped (no EXPECTED) |")
+            else:
+                lines.append(f"| `{t['circuit']}` | {t['tvd']} | {t['tolerance']} | {'✅' if t['passed'] else '❌'} |")
+    else:
+        lines.append("No circuits found. Add a file with a `build()` function, or run `qops init`.")
 
     th = report["thresholds"]
     lines += ["", f"### Circuit metrics vs baseline (warn >{th['warn_pct']}%, fail >{th['fail_pct']}%)"]
-    lines += ["| Circuit | Depth | 2-qubit gates | Size | Width | Result |", "|---|---|---|---|---|---|"]
+    if report["metrics_diff"]:
+        lines += ["| Circuit | Depth | 2-qubit gates | Size | Width | Result |", "|---|---|---|---|---|---|"]
+    else:
+        lines.append("No circuits to measure.")
     for m in report["metrics_diff"]:
         if m["changes"]:
             c = m["changes"]

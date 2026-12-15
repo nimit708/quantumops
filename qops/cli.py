@@ -8,7 +8,10 @@ import os
 import subprocess
 from pathlib import Path
 
-from qops.config import load_config
+from qops import INSTALL_SPEC, __version__
+from qops.config import load_config, rule_dirs
+
+TEMPLATES = Path(__file__).parent / "templates"
 
 
 def _write_json(path: Path, data) -> None:
@@ -19,7 +22,7 @@ def _write_json(path: Path, data) -> None:
 def _pqc(root: Path, cfg: dict) -> dict:
     from qops.pqc_lint import load_rules, scan, summarise
 
-    findings = scan(root, load_rules(root / cfg["pqc"]["rules_dir"]), cfg["pqc"]["exclude"])
+    findings = scan(root, load_rules(rule_dirs(root, cfg)), cfg["pqc"]["exclude"])
     return {"counts": summarise(findings), "findings": findings}
 
 
@@ -40,7 +43,7 @@ def cmd_check(args) -> int:
     from qops.sim_tests import run_sim_tests
 
     root, cfg = Path(args.root).resolve(), load_config(Path(args.root).resolve())
-    specs = discover(root / cfg["circuits_dir"])
+    specs = discover(root, cfg["circuits_dir"], cfg["pqc"]["exclude"])
     sim = run_sim_tests(specs, cfg["simulation"]["shots"], cfg["simulation"]["seed"])
     current = circuit_metrics(specs, cfg["transpile"])
 
@@ -89,7 +92,7 @@ def cmd_update_baseline(args) -> int:
 
     root = Path(args.root).resolve()
     cfg = load_config(root)
-    current = circuit_metrics(discover(root / cfg["circuits_dir"]), cfg["transpile"])
+    current = circuit_metrics(discover(root, cfg["circuits_dir"], cfg["pqc"]["exclude"]), cfg["transpile"])
     commit = _git_commit(root)
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     _write_json(
@@ -105,9 +108,45 @@ def cmd_update_baseline(args) -> int:
     return 0
 
 
+def cmd_init(args) -> int:
+    """Adds QuantumOps to the current repo without overwriting anything."""
+    root = Path(args.root).resolve()
+    plan = [
+        ("qops.yaml", root / "qops.yaml"),
+        ("example_bell.py", root / "circuits" / "example_bell.py"),
+        ("workflows/quantumops-ci.yml", root / ".github" / "workflows" / "quantumops-ci.yml"),
+        ("workflows/quantumops-baseline.yml", root / ".github" / "workflows" / "quantumops-baseline.yml"),
+    ]
+    if args.no_example:
+        plan = [p for p in plan if p[0] != "example_bell.py"]
+    for template, target in plan:
+        rel = target.relative_to(root)
+        if target.exists():
+            print(f"  skip    {rel} (already exists)")
+            continue
+        text = (TEMPLATES / template).read_text().replace("{{QOPS_INSTALL_SPEC}}", INSTALL_SPEC)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+        print(f"  create  {rel}")
+    gitignore = root / ".gitignore"
+    existing = gitignore.read_text() if gitignore.exists() else ""
+    if ".qops/" not in existing:
+        gitignore.write_text(existing + ("" if existing.endswith("\n") or not existing else "\n") + ".qops/\n")
+        print("  update  .gitignore (.qops/)")
+    print(
+        "\nNext steps on GitHub:\n"
+        "  1. Push these files.\n"
+        "  2. Create a label named accept-regression.\n"
+        "  3. Settings > Actions > General > Workflow permissions: Read and write.\n"
+        "  4. Protect your default branch and require the status check named: check\n"
+    )
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="qops", description="QuantumOps checks")
     parser.add_argument("--root", default=".", help="repo root (default: current directory)")
+    parser.add_argument("--version", action="version", version=f"quantumops {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("check", help="sim tests + metrics vs baseline + PQC lint")
@@ -122,6 +161,10 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("update-baseline", help="write baselines/metrics.json and append history")
     p.set_defaults(func=cmd_update_baseline)
+
+    p = sub.add_parser("init", help="add qops.yaml, an example circuit and CI workflows to this repo")
+    p.add_argument("--no-example", action="store_true", help="skip the example circuit")
+    p.set_defaults(func=cmd_init)
 
     args = parser.parse_args(argv)
     return args.func(args)

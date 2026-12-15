@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantumops"
+version = "0.2.0"
+description = "CI/CD checks for quantum code, with post-quantum crypto checks for code and AWS Terraform."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Nimit" }]
+dependencies = [
+  "qiskit>=2.0,<3",
+  "qiskit-aer>=0.17",
+  "pyyaml>=6.0",
+]
+
+[project.urls]
+Repository = "https://github.com/nimit708/quantumops"
+
+[project.scripts]
+qops = "qops.cli:main"
+
+[tool.setuptools]
+packages = ["qops"]
+
+[tool.setuptools.package-data]
+qops = ["rules/pqc/*.yaml", "templates/*", "templates/workflows/*"]

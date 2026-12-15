@@ -21,15 +21,10 @@ baseline:
   fail_pct: 25   # proposal: fail when a metric grows more than 25%
 
 pqc:
-  rules_dir: rules/pqc
   fail_on: none        # none | high  (v1 only warns on PQC findings)
-  exclude:
-    - .git
-    - .venv
-    - venv
-    - node_modules
-    - .qops
-    - rules
+  exclude:             # added to the built-in excludes
+    - qops/rules       # the rule files themselves
+    - qops/templates
     - tests
     - skills
     - docs
