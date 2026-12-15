@@ -3,7 +3,7 @@ description: Set up QuantumOps in this repo (config, example circuit, GitHub Act
 argument-hint: "[--no-example]"
 ---
 
-1. Check that the QuantumOps tools are installed: run `qops --version`. If the command is missing, stop and tell the user to install the `quantumops` package by following the instructions at https://github.com/nimit708/quantumops#quick-start-any-repo, then run this command again. Do not install anything yourself.
+1. Check that the QuantumOps tools are installed: run `qops --version`. If the command is missing, stop and tell the user to install the `quantumops` package by following the Quick start section of the QuantumOps README (linked from this plugin's README), then run this command again. Do not install anything yourself.
 2. Check that this is the root of a git repository. If it is not, stop and say so.
 3. Run `qops init $ARGUMENTS` from the repo root. It only creates files that don't exist yet.
 4. Run `qops check --out-dir .qops` once so the user sees a first report, and summarise it in two or three lines.
