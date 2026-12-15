@@ -26,6 +26,9 @@ concurrency:
 
 jobs:
   check:
+    # Only the pull_request run is called "check" (the required status). Push runs get
+    # their own name, so a failing push run can't block a PR that was fixed by a label.
+    name: ${{ github.event_name == 'pull_request' && 'check' || 'check (push)' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
