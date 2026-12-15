@@ -91,7 +91,7 @@ Then, in any repo:
 - `/pqc-scan`: crypto and AWS Terraform scan only
 - `/draft-post pqc-cloud-devops`: draft a LinkedIn post and a Medium article
 
-The commands install the `quantumops` package on first use (Claude asks before running anything). Everything runs on your machine; nothing is published.
+Install the `quantumops` package first (see Quick start); the plugin never installs anything itself. Everything runs on your machine; nothing is published.
 
 ## Roadmap (v2)
 
