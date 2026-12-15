@@ -1,5 +1,6 @@
 {
   "name": "quantumops",
+  "description": "QuantumOps: CI/CD for quantum code with post-quantum crypto checks for code and AWS Terraform.",
   "owner": {
     "name": "Nimit"
   },
