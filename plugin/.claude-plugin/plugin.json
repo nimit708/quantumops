@@ -1,6 +1,6 @@
 {
   "name": "quantumops",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "CI/CD for quantum code plus post-quantum crypto checks for any repo: explains Qiskit test and circuit-metric reports, scans code and AWS Terraform for quantum-vulnerable crypto, sets up a GitHub Actions gate, and drafts build-in-public posts.",
   "author": {
     "name": "Nimit"

@@ -19,7 +19,7 @@ In Claude Code:
 | `/pqc-scan` | Scans code and AWS Terraform for quantum-vulnerable crypto (RSA, ECC, old TLS) and lists fixes by priority. Works on any repo. |
 | `/draft-post` | Drafts a LinkedIn post and a Medium article from your QuantumOps history into `docs/posts/`. Never publishes. |
 
-The commands use the open-source `quantumops` Python package (https://github.com/nimit708/quantumops). If it isn't installed, Claude asks before installing it from the release archive on GitHub. Everything runs on your machine; nothing is sent anywhere else.
+The commands use the open-source `quantumops` Python package. Install it first by following https://github.com/nimit708/quantumops#quick-start-any-repo. The plugin never installs anything itself. Everything runs on your machine; nothing is sent anywhere else.
 
 Findings are pattern matches for a human to confirm.
 
